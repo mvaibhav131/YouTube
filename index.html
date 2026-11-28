@@ -1,143 +1,307 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://kit.fontawesome.com/4449a8eef2.js" crossorigin="anonymous"></script>
-    <title>Document</title>
+    <meta name="description" content="Search YouTube videos and watch the results.">
+    <title>YouTube Search</title>
+
     <style>
- #search_results{
-    display:grid;
-    grid-template-columns: repeat(4,25%);
-    grid-gap:30px;
-}
-#outer{
-    width:100%;
-    height:60px;
-    /* border:1px solid black; */
-    display:flex;
-    justify-content: space-evenly;
-}
+        :root {
+            --background: #0f0f0f;
+            --surface: #272727;
+            --surface-hover: #3f3f3f;
+            --text: #f1f1f1;
+            --muted: #aaaaaa;
+            --accent: #ff0000;
+            --border: #303030;
+        }
 
-#left{
-    width:20%;
-    height:40px;
-    /* border:1px solid black; */
-    margin:10px;
-}
-#center{
-    width:50%;
-    height:40px;
-    /* border:1px solid black; */
-    margin:10px;
-}
-#right{
-    width:15%;
-    height:40px;
-    /* border:1px solid black; */
-    margin:10px;
-}
-#logo{
-    width:60%;
-    height:100%;
-    margin-left: 20px;
-}
+        * {
+            box-sizing: border-box;
+        }
 
-#search{
-    width:80%;
-    height:80%;
-}
-button{
-    width:85px;
-    height:40px;
-}
-#microphone{
-    height:100%;
-    margin-left: 10px;
-}
-#menu{
-    margin-top: 20px;
-}
-#right>i{
-    margin:10px;
-    margin-left: 15px;
-    
-}
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
 
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr minmax(280px, 620px) 1fr;
+            align-items: center;
+            min-height: 64px;
+            padding: 8px 24px;
+            background: rgba(15, 15, 15, 0.96);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(8px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-mark {
+            position: relative;
+            width: 34px;
+            height: 24px;
+            border-radius: 7px;
+            background: var(--accent);
+        }
+
+        .brand-mark::after {
+            position: absolute;
+            top: 7px;
+            left: 13px;
+            width: 0;
+            height: 0;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-left: 8px solid white;
+            content: "";
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.8px;
+        }
+
+        .search-form {
+            display: flex;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 40px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-right: 0;
+            border-radius: 20px 0 0 20px;
+            outline: none;
+            background: #121212;
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .search-input:focus {
+            border-color: #1c62b9;
+        }
+
+        .search-button {
+            width: 64px;
+            height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 0 20px 20px 0;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .search-button:hover {
+            background: var(--surface-hover);
+        }
+
+        .main {
+            width: min(1440px, 100%);
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 24px 16px;
+        }
+
+        .video-card {
+            min-width: 0;
+        }
+
+        .video-card iframe {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: 0;
+            border-radius: 12px;
+            background: #000;
+        }
+
+        .video-title {
+            display: -webkit-box;
+            margin: 10px 4px 0;
+            overflow: hidden;
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.35;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .empty-state,
+        .status-message {
+            grid-column: 1 / -1;
+            padding: 64px 16px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 1100px) {
+            .results {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 780px) {
+            .header {
+                grid-template-columns: auto 1fr;
+                gap: 12px;
+                padding: 8px 16px;
+            }
+
+            .brand-name {
+                display: none;
+            }
+
+            .results {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .header {
+                grid-template-columns: 1fr;
+            }
+
+            .brand {
+                display: none;
+            }
+
+            .main {
+                padding: 16px;
+            }
+
+            .results {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
-   
 </head>
+
 <body>
-<div id="outer">
-    <i id="menu" class="fa-solid fa-bars"></i>
-    <div id="left">
-       
-        <img id="logo" src="https://logos-world.net/wp-content/uploads/2020/04/YouTube-Logo-700x394.png" alt="">
-    </div>
-    <div id="center">
-        <input type="text" id="search" placeholder="Search" />
-        <button onclick="searchVideos()" >
-        <i class="fa fa-search"></i>
-      </button>
-      <i id="microphone" class="fa-solid fa-microphone"></i>
-        
-    </div>
-    <div id="right">
-        <i class="fa-solid fa-video"></i>
-        <i class="fa-solid fa-grip"></i>
-        <i class="fa-regular fa-bell"></i>
-        <i class="fa-regular fa-circle"></i>
-       
-    </div>
-   
+    <header class="header">
+        <div class="brand" aria-label="YouTube">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-name">YouTube</span>
+        </div>
 
-</div>
+        <form class="search-form" id="search-form">
+            <input
+                class="search-input"
+                id="search"
+                type="search"
+                name="query"
+                placeholder="Search"
+                aria-label="Search YouTube"
+                autocomplete="off"
+            >
+            <button class="search-button" type="submit" aria-label="Search">
+                Search
+            </button>
+        </form>
+    </header>
 
-    <div id="search_results"></div>
+    <main class="main">
+        <section class="results" id="search-results">
+            <p class="empty-state">Search for a video to get started.</p>
+        </section>
+    </main>
+
+    <script>
+        const searchForm = document.getElementById("search-form");
+        const searchInput = document.getElementById("search");
+        const resultsContainer = document.getElementById("search-results");
+
+        searchForm.addEventListener("submit", (event) => {
+            event.preventEventDefault();
+            searchVideos();
+        });
+
+        async function searchVideos() {
+            const query = searchInput.value.trim();
+
+            if (!query) {
+                searchInput.focus();
+                return;
+            }
+
+            resultsContainer.innerHTML = '<p class="status-message">Loading videos...</p>';
+
+            try {
+                const apiKey = "AIzaSyBIlQCYOP921y48fYS4g-WVjq6YFGPQHmw";
+                const url = new URL("https://www.googleapis.com/youtube/v3/search");
+                url.searchParams.set("part", "snippet");
+                url.searchParams.set("q", query);
+                url.searchParams.set("key", apiKey);
+                url.searchParams.set("type", "video");
+                url.searchParams.set("maxResults", "20");
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error(`Search failed with status ${response.status}`);
+                }
+
+                const data = await response.json();
+                appendVideos(data.items || []);
+            } catch (error) {
+                console.error(error);
+                resultsContainer.innerHTML = '<p class="status-message">Unable to load videos. Please try again.</p>';
+            }
+        }
+
+        function appendVideos(videos) {
+            resultsContainer.replaceChildren();
+
+            if (videos.length === 0) {
+                resultsContainer.innerHTML = '<p class="empty-state">No videos found. Try a different search.</p>';
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+
+            videos.forEach((video) => {
+                if (!video.id?.videoId) return;
+
+                const card = document.createElement("article");
+                card.className = "video-card";
+
+                const iframe = document.createElement("iframe");
+                iframe.src = `https://www.youtube.com/embed/${video.id.videoId}`;
+                iframe.title = video.snippet.title;
+                iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+                iframe.allowFullscreen = true;
+                iframe.loading = "lazy";
+
+                const title = document.createElement("h2");
+                title.className = "video-title";
+                title.textContent = video.snippet.title;
+
+                card.append(iframe, title);
+                fragment.append(card);
+            });
+
+            resultsContainer.append(fragment);
+        }
+    </script>
 </body>
 </html>
-<script>
-    var container=document.getElementById("search_results");
-
-// async function searchVideos(){
-  searchVideos=async()=>{
-        try{
-            let input=document.getElementById("search").value;
-        let res=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&q=${input}&key=AIzaSyBIlQCYOP921y48fYS4g-WVjq6YFGPQHmw&maxResults=20`);
-
-        data=await res.json();
-        Data=data.items;
-        appendmovies(Data)
-        console.log(Data);
-
-        }
-        catch(error){
-            console.log(error);
-        }
-     }
-  
-//   function appendmovies(Data){
-      const appendmovies=(Data)=>{
-    container.innerHTML=null;
-    try{
-     Data.forEach(function(elem){
-     let div=document.createElement("div");
-
-     let iframe=document.createElement("iframe");
-     iframe.src=`https://www.youtube.com/embed/${elem.id.videoId}`;
-
-     let title=document.createElement("p");
-     title.innerText=elem.snippet.title;
-
-     div.append(iframe,title);
-     container.append(div);
-  });
-}
-    catch(error){
-    console.log(error);
-    }
-}
-</script>
-
