@@ -1,4 +1,4 @@
-# YouTube Clone
+# YouTube Clone.
 
 A responsive YouTube-inspired video discovery app built with **HTML, CSS, and JavaScript**.
 
